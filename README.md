@@ -2,17 +2,79 @@
 
 #嘉立创EDA AI生态热身赛
 
-给画教具、控制面板和桌面小电路的人。原理图可以没有断线，按下一个键却让本该等两个人确认的灯提前亮起来。用一份行为约定检查每种按法，找出哪条路绕过了按键。
+[观看 74 秒演示](https://dingjy6.github.io/keypath-eda/) · [在线试按两个键](https://dingjy6.github.io/keypath-eda/report.html) · [验收表与实测记录](ACCEPTANCE.md) · [自动测试](https://github.com/dingjy6/keypath-eda/actions/workflows/test.yml)
 
-## 开工时的验收目标
+**两个人都按住，灯才亮。** 如果把两个按钮画成并联，单按一个就能点亮。此时没有断线，检查图纸的老师或硬件开发者却还得逐段追线。KeyPath 从嘉立创 EDA 专业版工程或网表读取连接，穷举按法，把偏差定位到位号、引脚和网络。
 
-以同一盏双键灯为例，左键和右键都按住才应亮。对照嘉立创 EDA 专业版网表逐项复核。
+![并联样例中，仅按 SW1 就能绕过 SW2 的通路](docs/preview.png)
 
-| 输入 | 要验的现象 |
-|---|---|
-| 串联 | 四种按法都符合要求 |
-| 错接为并联 | 单按任一键都会误亮，可以追到绕过另一按键的引脚路径 |
-| 串联但灯反接 | 两个键都按下仍不亮，标出反向通过的 LED 引脚 |
-| 信息不全 | 缺少极性、无法识别元件等情形留给人确认 |
+## 三分钟复现
 
-计划从本地工程副本通过官方 CLI 导出 Protel2 网表，另支持直接读网表。第一版限于直流电源、双脚触点、电阻和单颗 LED，只检查连接关系，不推算电流、实际亮度、时序或安全性。
+安装 Python 3.9 或更高版本。不需要 pip、登录或大模型密钥。下载仓库 ZIP 解压后进入根目录，或运行以下命令。Windows 下可将 `python3` 换成 `py -3`。
+
+~~~sh
+git clone https://github.com/dingjy6/keypath-eda.git
+cd keypath-eda
+python3 verify.py
+python3 -m unittest discover -s tests -v
+~~~
+
+第一条检查命令读取仓库内的真实网表，预期三行依次报告 0、2、1 项偏差。第二条运行 12 个自动测试。两个命令都应返回 0。
+
+想看每条路径，可逐个执行以下三例，双击生成的 HTML。也可直接打开仓库里的 [docs/report.html](docs/report.html)，在浏览器中离线切换工程、筛选异常、试按各键。
+
+~~~sh
+python3 -m keypath examples/series.net   -r examples/rule.json -o build/series.html
+python3 -m keypath examples/parallel.net -r examples/rule.json -o build/parallel.html
+python3 -m keypath examples/reverse.net  -r examples/rule.json -o build/reverse.html
+~~~
+
+| 工程 | 都松开 | 只按 SW1 | 只按 SW2 | 两个都按 | 预期退出码 |
+|---|---|---|---|---|---|
+| series 串联 | 灭 | 灭 | 灭 | 亮 | 0 |
+| parallel 并联 | 灭 | **误亮** | **误亮** | 亮 | 1 |
+| reverse 灯接反 | 灭 | 灭 | 灭 | **应亮未亮** | 1 |
+
+**退出码**　0 表示全部符合，1 表示查出行为偏差，2 表示输入、工程或电路需要人工确认。并联和反接示例特意保留故障，所以直接检查它们返回 1。传入多个文件时取最高值。加 `--json build/trace.json` 可保存机器可读结果。
+
+## 直接打开嘉立创 EDA 工程
+
+安装[嘉立创 EDA 专业版](https://pro.lceda.cn/)及其官方 CLI，先确认可在本机使用 `open`、`invoke` 和 `session`。在 macOS 专业版 4.1.140 上实测。若命令已在 PATH 且命名为 `easyeda-pro` 或 `LCEDA-Pro`，直接运行下面两条命令。否则给两条命令分别加上 `--cli "可执行文件的完整路径"`，或设置环境变量 `JLCEDA_CLI`。
+
+~~~sh
+python3 verify.py --live
+python3 -m keypath -r examples/rule.json examples/series/series.eprj3 examples/parallel/parallel.eprj3 examples/reverse/reverse.eprj3 -o build/all.html --json build/live.json
+~~~
+
+第一条应输出三次“工程与网表一致”。第二条会生成视频中的交互报告，预期退出码为 1。可切换到 `parallel.eprj3`，点“只看异常”，对照 **SW1-2 → R1-2** 这一段。它在 BOTH 网络中直接通到电阻，没经过 SW2。切到串联工程，SW1-2 则必须先经过 KEYS 网络接入 SW2-1。
+
+输入需是已保存的单原理图、单图页文件夹工程，保留同目录下的 `sch` 等子目录。程序将工程复制到临时目录，通过官方 CLI 的半离线无界面会话等候图纸就绪，导出 Protel2，然后关闭本次会话。它不改原图。若仅做离线检查，可从 EDA 导出 Protel2 格式的 .net 文件使用。
+
+## 换成你的电路
+
+复制 [examples/rule.json](examples/rule.json)，按网表上的实际位号和引脚号修改。适合单路直流指示灯、常开或常闭双脚触点与电阻。
+
+~~~json
+{
+  "supply": ["J1-1", "J1-2"],
+  "led": ["D1-1", "D1-2"],
+  "switches": {"SW1": "NO", "SW2": "NO"},
+  "resistors": ["R1"],
+  "expect": "SW1 and SW2"
+}
+~~~
+
+- `supply` 依次填同一接插件的电源正、负引脚。`led` 按阳极、阴极填写，先核对元件定义。程序也会检查网表中的显式 + / − 标记，缺少标记时以填写的顺序为准。
+- `switches` 接受 1 至 8 个双脚触点，NO 常开，NC 常闭。`expect` 中变量为真表示按下，支持 `and`、`or`、`not` 和括号。例如把 SW2 设为 NC，并将条件改为 `SW1 and not SW2`，串联样例便应只有单按 SW1 时亮。
+- `resistors` 列出电阻位号。所有器件都要归类，未声明的器件、引脚不全或极性冲突会进入“待确认”。不要把未知器件当作电阻。
+- 报告包含网络名称、器件位号和条件。分享自己的报告前检查是否含有工程私密信息。
+
+## 判断方法和边界
+
+把等电位网络看成节点，每种按法下只连接闭合的开关和电阻。先拿掉 LED 检查两条电源轨是否已经连通。存在分流或短接时保留路径并要求人工复核。否则分别寻找正端到阳极、阴极到负端的最短路径。两段都成立才判为正向导通，反向试探只能用于指出极性问题。每个状态展示一条可核对的路径，同一状态可能还有其他通路。
+
+最多 64 个器件。亮灭只表示理想连接关系，未计算电流、阻值、亮度、时序、触点抖动或安全性。多电源、多灯、晶体管、继电器及复杂支路超出本版范围。工具不替代电气设计审查、仿真或实物测试。
+
+## 来源与许可
+
+本项目由 Codex 协助开发、测试及制作演示。检查器运行时不接入大模型。源码采用 [MIT](LICENSE)。样例基于自制双键灯原理图，含 EDA 工程自带的元件库符号、元件资料和图框，相关权利归各自权利人。仓库不附带嘉立创 EDA 可执行文件。

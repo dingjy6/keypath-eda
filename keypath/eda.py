@@ -19,7 +19,13 @@ def call(exe, *args):
 
 
 OPEN = """
-const project = await eda.dmt_Project.getCurrentProjectInfo();
+let project;
+for(let attempt=0;attempt<100;attempt++) {
+  project=await eda.dmt_Project.getCurrentProjectInfo();
+  if(project?.data?.some(b=>b.schematic?.page?.length)) break;
+  await new Promise(resolve=>setTimeout(resolve,200));
+}
+if(!project?.data) throw Error('未加载工程，请确认 CLI 版本与工程文件');
 const sheets = project.data.filter(b => b.schematic).map(b => b.schematic);
 if (sheets.length !== 1 || sheets[0].page.length !== 1)
   throw Error('请提供单原理图、单图页的工程，或导出 Protel2 网表');

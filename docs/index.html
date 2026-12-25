@@ -1,0 +1,30 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>按键接对了吗？｜KeyPath 项目演示</title>
+<meta name="description" content="嘉立创 EDA 专业版开关电路检查工具。三份真实工程、逐引脚导通路径、可离线运行的网页报告。#嘉立创EDA AI生态热身赛">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c2429;color:#f1faf6;font:16px/1.6 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+main{width:min(1120px,92%);margin:auto;padding:28px 0 52px}
+header,nav,.label{display:flex;gap:15px;align-items:center;flex-wrap:wrap}
+header{justify-content:space-between}
+.label{gap:10px;color:#b1ceca;font-size:14px}
+b{font-size:21px;letter-spacing:1px;color:#99e7c5}
+i{width:14px;height:14px;border-radius:50%;background:#ffdb73;box-shadow:0 0 13px #ffc75660}
+a{color:#9fe4cd;text-underline-offset:5px}a:hover{color:white}
+h1{font-size:clamp(28px,4vw,40px);letter-spacing:-1px;line-height:1.25;margin:26px 0 8px}
+p{margin:0 0 16px;color:#bdd2cf}
+video{display:block;width:100%;aspect-ratio:8/5;background:#102e33;border-radius:12px;border:1px solid #426264}
+nav{margin:22px 0;gap:25px}
+.primary{background:#9debc9;color:#0b302e;text-decoration:none;padding:10px 20px;border-radius:7px;font-weight:bold}
+.primary:hover{color:#0c2429;background:#fff}
+footer{border-top:1px solid #355458;padding-top:16px;font-size:14px;color:#c1d7d5}
+@media(max-width:600px){nav{gap:14px;font-size:14px}header{gap:5px}.label{font-size:12px}}
+</style>
+<main>
+<header><div class="label"><i></i><b>KeyPath</b> 嘉立创 EDA 工具生态赛道</div><a href="https://github.com/dingjy6/keypath-eda">项目源码 ↗</a></header>
+<h1>按键接对了吗？</h1>
+<p>一盏双人确认灯，单按一个键却亮了。用同一份规则查三张原理图，看哪里绕过了按键，哪里接反了 LED。</p>
+<video controls playsinline preload="metadata" poster="preview.png" aria-label="按键接对了吗？中文实操演示，画面内有字幕"><source src="keypath.mp4" type="video/mp4"><a href="keypath.mp4">打开 MP4 演示</a></video>
+<nav><a class="primary" href="report.html">试按两个开关 →</a><a href="keypath.mp4" download>下载演示视频</a><a href="https://github.com/dingjy6/keypath-eda/blob/main/ACCEPTANCE.md">验收表与复现步骤</a></nav>
+<p>视频取自嘉立创 EDA 专业版工程画布、命令行运行记录和实际操作截图，配有中文字幕，无声。程序只判断开关、限流电阻与单颗 LED 的连接关系，不计算亮度或时序。</p>
+<footer>#嘉立创EDA AI生态热身赛</footer></main></html>

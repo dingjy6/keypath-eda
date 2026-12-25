@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>按键接对了吗？ · KeyPath</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#162c31;--dim:#506369;--green:#006c58;--bad:#ae351f;--muted:#e0e6e3;--cream:#f3f6f4;--gold:#ffe18a}
+body{margin:0;color:var(--ink);background:var(--cream);font:16px/1.5 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+header{background:#102e33;color:white}
+nav,main{width:min(1176px,93%);margin:auto}
+nav,.row,.tabs,.choice,.tag,.lamp,.pins,.node{display:flex;align-items:center;gap:12px}
+nav{height:74px}
+nav b{font-size:23px;letter-spacing:1px}nav span{border-left:1px solid #4c6568;padding-left:18px;margin-left:5px;font-size:17px}
+nav small{margin-left:auto;color:#c0d6d2;font-size:14px}
+h1,h2,h3,p{margin:0}
+h1{font-size:30px;line-height:1.25}
+h2{font-size:19px}h3{font-size:16px}
+code,.mono{font-family:Menlo,Consolas,monospace;font-size:.94em}
+button{font:inherit;font-weight:550;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid #228bcb;outline-offset:-3px}
+button:hover{background:#e5eee9}
+main{padding:22px 0 14px}
+.tabs{flex-wrap:wrap;gap:7px;margin-bottom:17px}
+.tabs button{padding:8px 14px;border:1px solid #d1dbd8;background:white;border-radius:8px;font-size:15px}
+.tabs button:hover{border-color:var(--green)}
+.tabs button[aria-pressed=true]{background:#13383e;color:white;border-color:#13383e}
+.tabs i{font-style:normal;margin-left:10px;border-radius:4px;padding:2px 6px;font-size:13px}
+.title{justify-content:space-between;margin:19px 0}
+.tag,.mini{border-radius:6px;padding:6px 12px;font-weight:600;font-size:14px}
+.pass{color:#00614a;background:#daf2e6}
+.fail{color:var(--bad);background:#ffe6dc}
+.review{color:#7e5300;background:#fff0c2}
+.dim,footer{color:var(--dim);font-size:14px}
+.col{display:grid;grid-template-columns:1.14fr 1fr;gap:20px;align-items:stretch}
+article{border:1px solid #d8e1dd;border-radius:15px;background:white;overflow:hidden;min-width:0}
+.pad{padding:21px 24px}
+.between{justify-content:space-between}
+.expect{font-size:15px;margin-top:10px;overflow-wrap:anywhere}
+.expect code{background:#e9f3f0;color:var(--green);font-size:16px;padding:3px 9px;border-radius:5px;margin-left:8px}
+.list{max-height:380px;overflow:auto}
+.grid{display:grid;grid-template-columns:minmax(0,1.9fr) .7fr .7fr .8fr;align-items:center;gap:10px;padding:0 23px;text-align:left;min-height:61px;border-top:1px solid #e4ebe8;width:100%;font-size:16px}
+.grid span{overflow-wrap:anywhere}
+.legend{min-height:41px;background:#f6f8f7;color:var(--dim);font-size:14px}
+.grid[aria-pressed=true]{box-shadow:inset 4px 0 var(--green);background:#eaf5f0}
+.grid[aria-pressed=true].error{box-shadow:inset 4px 0 #b44428;background:#fff4ec}
+.grid b{justify-self:start;padding:4px 9px;font-size:14px;border-radius:6px}
+.toggle{font-size:14px;color:var(--green);border:1px solid #bbd0c8;border-radius:6px;padding:5px 9px}
+.toggle[aria-pressed=true]{background:#0b6554;color:#fff}
+.controls{border-top:1px solid var(--muted);padding:16px 24px}
+.choice{flex-wrap:wrap;margin-top:10px;gap:8px}
+.choice button{padding:8px 12px;border-radius:7px;background:#f2f5f4;display:flex;align-items:center;gap:8px;border:1px solid #d8e2de;font-size:15px}
+.choice button[aria-pressed=true]{background:#0b6554;border-color:#0b6554;color:white}
+.choice button:hover{border-color:#006c58}
+.choice small{opacity:.9}
+.lamp{background:#102e33;padding:21px 24px;color:white;align-items:center;gap:20px}
+.lamp strong{font-size:23px}
+.lamp .sub{color:#bed4d5;font-size:14px;margin-top:3px}
+.light{border:2px solid #6f8a8c;width:46px;height:46px;border-radius:100%;background:#28484e;box-shadow:inset 0 0 0 6px #123139;flex-shrink:0}
+.on{background:#ffdf70;border-color:#eacc66;box-shadow:inset 0 0 0 5px #173137,0 0 25px #ffd34247}
+.explain{font-size:19px;font-weight:650;margin-bottom:13px}
+.explain.warn{color:var(--bad)}
+.node{gap:14px;font-size:14px;padding:4px 0;min-height:34px}
+.net{font-family:Menlo,Consolas,monospace;color:#125e53;background:#e5f4ed;padding:3px 9px;border-radius:5px;min-width:113px;overflow-wrap:anywhere;text-align:center}
+.pins{gap:11px;font:600 15px Menlo,monospace}
+.pins em{color:#809590;font-style:normal}
+.link{margin-left:16px;border-left:2px solid #accbc1;padding-left:18px;line-height:24px;color:var(--dim);font-size:14px}
+.link.wrong{color:var(--bad);border-color:#da6142;font-weight:650}
+.note{line-height:1.8;color:var(--dim);margin-top:14px}
+footer{margin-top:17px;display:flex;justify-content:space-between;gap:12px}
+@media(max-width:940px){.col{grid-template-columns:1fr}nav small{display:none}.title,footer{flex-wrap:wrap}.grid{padding:0 12px;font-size:14px;gap:5px}.pad{padding:17px}.tag{padding:4px 9px}h1{font-size:24px}.node,.pins{gap:7px}.net{min-width:86px;font-size:12px}.pins{font-size:13px}.title{gap:10px}.grid b{padding:3px}.choice button{padding:8px}nav span{font-size:14px;padding-left:12px}}
+</style>
+<header><nav><svg width="39" height="36" viewBox="0 0 39 36" fill="none" stroke="#7ce1bd" stroke-width="3"><path d="M6 7v22h12V17h14v10"/><circle cx="6" cy="6" r="4" fill="#102e33"/><circle cx="32" cy="29" r="4" fill="#ffdc72" stroke="#ffdc72"/><path d="M17 6h17"/></svg><b>KeyPath</b><span>按键接对了吗？</span><small>嘉立创 EDA 专业版　 /　 Protel2 网表</small></nav></header>
+<main><div id="tabs" class="tabs"></div><div id="view"></div>
+<footer><span>只检查直流通路。亮灭表示是否有正向路径，未计算电流、亮度或时序。</span><span>本地报告 · 无需联网</span></footer></main>
+<script>
+const reports=/*results*/;
+const el=id=>document.getElementById(id), show=x=>x===null?'待确认':x?'亮':'灭';
+const esc=s=>String(s).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+const tags=['pass','fail','review'], labels=['符合预期','发现偏差','待确认'];
+const count=(r,s)=>r.rows.filter(i=>i.status===s).length;
+let active=0,selected=0,onlyBad=false;
+function choose(i){
+  active=i;onlyBad=false;
+  const rows=reports[i].rows;
+  selected=rows.findIndex(r=>r.status!=='pass');
+  if(selected<0)selected=Math.max(0,rows.length-1);
+  render();
+}
+function toggle(key){
+  const rows=reports[active].rows, state=new Set(rows[selected].pressed);
+  if(state.has(key))state.delete(key);else state.add(key);
+  selected=rows.findIndex(r=>r.pressed.length===state.size&&r.pressed.every(k=>state.has(k)));
+  onlyBad=false;render();
+}
+function trace(r,s){
+  const a=r.path;
+  if(!a.length)return '<p class="note">当前没有贯穿电源和指示灯的完整路径。切换左侧按键，观察触点闭合后能否接通。</p>';
+  let html='<p class="dim">'+(r.kind==='reverse'?'假设允许逆向通过 LED，阻断点如下':'沿路径逐段核对网络与引脚')+'</p>';
+  r.nets.forEach((n,i)=>{
+    const j=2*i,p=a[j+1],ref=p.slice(0,p.lastIndexOf('-'));
+    html+='<div class="node"><span class="net">'+esc(n)+'</span><span class="pins">'+esc(a[j])+' <em>→</em> '+esc(p)+'</span></div>';
+    if(j+2<a.length){
+      const led=s.led.includes(p),rev=led&&r.kind==='reverse';
+      const kind=led?(rev?'阴极 → 阳极 · 反接阻断':'阳极 → 阴极 · 正向'):s.resistors.includes(ref)?'电阻':'触点闭合';
+      html+='<div class="link '+(rev?'wrong':'')+'">'+esc(ref)+'　'+kind+'</div>';
+    }
+  });return html;
+}
+function render(){
+  const r=reports[active], s=r.rule, row=r.rows[selected], failures=count(r,'fail'), review=count(r,'review');
+  el('tabs').innerHTML=reports.map((q,i)=>'<button data-case="'+i+'" aria-pressed="'+(active===i)+'">'+esc(q.name)+' <i class="'+tags[q.code]+'">'+(q.code===1?count(q,'fail')+' 项偏差':labels[q.code])+'</i></button>').join('');
+  let head='<div class="row title"><h1>'+esc(r.name)+'</h1><span class="tag '+tags[r.code]+'">'+labels[r.code]+(row?'　'+count(r,'pass')+' / '+r.rows.length+' 符合':'')+'</span></div>';
+  if(r.issue){el('view').innerHTML=head+'<article class="pad"><h2>需要人工确认</h2><p class="note">'+esc(r.issue)+'</p></article>';return}
+  const table=r.rows.map((item,i)=>{
+    if(onlyBad&&item.status==='pass')return '';
+    return '<button class="grid '+(item.status==='fail'?'error':'')+'" data-state="'+i+'" aria-pressed="'+(i===selected)+'"><span>'+esc(item.pressed.join(' + ')||'都松开')+'</span><span>'+show(item.expected)+'</span><span>'+show(item.actual)+'</span><b class="'+item.status+'">'+({pass:'符合',fail:'不符',review:'待确认'}[item.status])+'</b></button>';
+  }).join('');
+  const keys=Object.keys(s.switches).map((k,i)=>{
+    const pressed=row.pressed.includes(k);
+    return '<button data-key="'+i+'" aria-pressed="'+pressed+'">'+esc(k)+'<small>'+(s.switches[k]==='NC'?'常闭':'常开')+' · '+(pressed?'按下':'松开')+'</small></button>';
+  }).join('');
+  el('view').innerHTML=head+'<div class="col"><article><div class="pad"><div class="row between"><h2>按键组合</h2>'+
+  (failures+review?'<button data-filter="1" class="toggle" aria-pressed="'+onlyBad+'">'+(onlyBad?'查看全部':'只看异常')+'</button>':'')+
+  '</div><div class="expect">亮灯条件 <code>'+esc(s.expect)+'</code></div></div>'+
+  '<div class="grid legend"><span>按下的键</span><span>预期</span><span>实际</span><span>结果</span></div><div class="list">'+table+'</div>'+
+  '<div class="controls"><h3>手动试按</h3><div class="choice">'+keys+'</div></div></article>'+
+  '<article aria-live="polite"><div class="lamp"><div class="light '+(row.actual?'on':'')+'"></div><div><strong>'+esc(s.led[0].split('-')[0])+'　'+(row.actual===null?'待确认':row.actual?'灯亮':'灯灭')+'</strong><div class="sub">'+esc(row.pressed.join(' + ')||'都松开')+'　 /　预期'+show(row.expected)+'</div></div></div>'+
+  '<div class="pad"><div class="explain '+(row.status==='pass'?'':'warn')+'">'+esc(row.reason)+'</div>'+trace(row,s)+'</div></article></div>';
+  const target=document.querySelector('.grid[aria-pressed=true]');
+  if(target)target.parentElement.scrollTop=target.offsetTop-target.parentElement.firstElementChild.offsetTop-126;
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const d=b.dataset;
+ if('case' in d)choose(+d.case);
+ if('state' in d){selected=+d.state;render()}
+ if('key' in d)toggle(Object.keys(reports[active].rule.switches)[+d.key]);
+ if('filter' in d){
+   onlyBad=!onlyBad;const rows=reports[active].rows;
+   if(onlyBad&&rows[selected].status==='pass')selected=rows.findIndex(r=>r.status!=='pass');
+   render();
+ }
+ const replacement=Array.from(document.querySelectorAll('button')).find(x=>Object.entries(d).every(([k,v])=>x.dataset[k]===v));
+ replacement?.focus({preventScroll:true});
+});
+choose(0);
+</script></html>

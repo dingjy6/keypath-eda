@@ -1,0 +1,7 @@
+{
+  "supply": ["J1-1", "J1-2"],
+  "led": ["D1-1", "D1-2"],
+  "switches": {"SW1": "NO", "SW2": "NO"},
+  "resistors": ["R1"],
+  "expect": "SW1 and SW2"
+}

@@ -1,0 +1,381 @@
+PROTEL NETLIST 2.0
+[
+DESIGNATOR
+J1
+FOOTPRINT
+HDR-TH_2P-P2.54-V-M-4
+PARTTYPE
+PH2.54-1X2P-H25
+DESCRIPTION
+插针结构:1x2P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:2P;额定电流:3A;额定电压:1kV;配合针长度:6mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+PH2.54-1X2P-H25
+PCB Layer
+Default
+Symbol
+PH2.54-1X2P-H25
+Designator
+J1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+插针结构:1x2P;间距:2.54mm;行距:-;圆针/方针:方针;安装方式:直插;排数:单排;总PIN位数:2P;额定电流:3A;额定电压:1kV;配合针长度:6mm;塑高:2.5mm;端接针长度:3mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;颜色:黑色;
+Name
+PH2.54-1X2P-H25
+Color
+黑色
+Operating Temperature
+-40℃~+105℃
+Contact Plating
+金
+Contact Material
+黄铜
+Length of End Connection Pin
+3mm
+Insulation Height
+2.5mm
+Length of Mating Pin
+6mm
+Voltage Rating (Max)
+1kV
+Current Rating
+3A
+Number of Pins
+2P
+Number of Rows
+单排
+Mounting Type
+直插
+Circluar Pins/Square Pins
+方针
+Row Spacing
+-
+Pitch
+2.54mm
+Pin Structure
+1x2P
+3D Model Title
+HDR-TH_2P-P2.54-V-M-4
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/PH2.54-1X2P-H25/44458928.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+插件,P=2.54mm
+Manufacturer Part
+PH2.54-1X2P-H25
+Manufacturer
+JXTCONN(聚兴泰)
+Supplier Part
+C42431798
+LCSC Part Name
+插针结构：1x2P 间距：2.54mm 安装方式：直插 排数：单排 方针
+Unique ID
+gge1
+
+*
+]
+[
+DESIGNATOR
+SW1
+FOOTPRINT
+SW-SMD_L6.1-W3.5-LS8.6
+PARTTYPE
+LCK-TA003H70-2WL
+DESCRIPTION
+按钮形状:矩形按钮;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+LCK-TA003H70-2WL
+PCB Layer
+Default
+Symbol
+LCK-TA003H70-2WL
+Designator
+SW1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+按钮形状:矩形按钮;
+Name
+LCK-TA003H70-2WL
+Actuator Style
+矩形按钮
+3D Model Title
+SW-SMD_L6.1-W3.5-LS8.6
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/LCK-TA003H70-2WL/54715177.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+SMD,6.1x3.5mm
+Manufacturer Part
+LCK-TA003H70-2WL
+Manufacturer
+LCKELEC(联晟欣)
+Supplier Part
+C51978304
+LCSC Part Name
+3*6*7.0高温白260G编带按钮和铆钉白
+Unique ID
+gge2
+
+*
+]
+[
+DESIGNATOR
+SW2
+FOOTPRINT
+SW-SMD_L6.1-W3.5-LS8.6
+PARTTYPE
+LCK-TA003H70-2WL
+DESCRIPTION
+按钮形状:矩形按钮;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+LCK-TA003H70-2WL
+PCB Layer
+Default
+Symbol
+LCK-TA003H70-2WL
+Designator
+SW2
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+按钮形状:矩形按钮;
+Name
+LCK-TA003H70-2WL
+Actuator Style
+矩形按钮
+3D Model Title
+SW-SMD_L6.1-W3.5-LS8.6
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/LCK-TA003H70-2WL/54715177.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+SMD,6.1x3.5mm
+Manufacturer Part
+LCK-TA003H70-2WL
+Manufacturer
+LCKELEC(联晟欣)
+Supplier Part
+C51978304
+LCSC Part Name
+3*6*7.0高温白260G编带按钮和铆钉白
+Unique ID
+gge3
+
+*
+]
+[
+DESIGNATOR
+R1
+FOOTPRINT
+R0805
+PARTTYPE
+0805W8F8200T5E
+DESCRIPTION
+电阻类型:厚膜电阻;阻值:820Ω;精度:±1%;功率:125mW;工作电压:150V;温度系数:±100ppm/℃;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+0805W8F8200T5E
+PCB Layer
+Default
+Symbol
+0805W8F8200T5E
+Designator
+R1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+电阻类型:厚膜电阻;阻值:820Ω;精度:±1%;功率:125mW;工作电压:150V;温度系数:±100ppm/℃;
+Name
+820Ω
+Operating Temperature
+-55℃~+155℃
+Temperature Coefficient
+±100ppm/℃
+Voltage-Supply(Max)
+150V
+Power(Watts)
+125mW
+Tolerance
+±1%
+Value
+820Ω
+Type
+厚膜电阻
+3D Model Title
+R0805_L2.0-W1.3-H0.6
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/0805W8F8200T5E/18525.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+0805
+Manufacturer Part
+0805W8F8200T5E
+Manufacturer
+UNI-ROYAL(厚声)
+Supplier Part
+C17837
+LCSC Part Name
+厚膜电阻 820Ω ±1%
+Unique ID
+gge4
+
+*
+]
+[
+DESIGNATOR
+D1
+FOOTPRINT
+LED0805-FD
+PARTTYPE
+KPT-2012LVSYCK-J3-PRV_C39046165
+DESCRIPTION
+灯头类型:-;发光颜色:黄色;正向压降(Vf):1.85V~2.1V;功率:-;正向电流:2mA;波长:590nm;二极管配置:独立二极管;透镜颜色:无色透明透镜;色温:-;发光强度:15mcd~25mcd;发光角度:140°;载带方式:-;工作温度:-40℃~+85℃;
+Component Kind
+Standard
+Add into BOM
+yes
+Convert to PCB
+yes
+Device
+KPT-2012LVSYCK-J3-PRV_C39046165
+PCB Layer
+Default
+Symbol
+KPT-2012LVSYCK-J3-PRV_C39046165
+Designator
+D1
+Channel ID
+
+Group ID
+
+Reuse Block
+
+Description
+灯头类型:-;发光颜色:黄色;正向压降(Vf):1.85V~2.1V;功率:-;正向电流:2mA;波长:590nm;二极管配置:独立二极管;透镜颜色:无色透明透镜;色温:-;发光强度:15mcd~25mcd;发光角度:140°;载带方式:-;工作温度:-40℃~+85℃;
+Name
+KPT-2012LVSYCK-J3-PRV
+Operating Temperature
+-40℃~+85℃
+Mounting Style
+-
+Viewing Angle
+140°
+Luminous Intensity
+15mcd~25mcd
+Color Temperature
+-
+Lens Color
+无色透明透镜
+Diode Configuration
+独立二极管
+Peak Wavelength
+590nm
+Wavelength - Dominant
+590nm
+Forward Current
+2mA
+Power(Watts)
+-
+Voltage - Forward(Vf)
+1.85V~2.1V
+Illumination Color
+黄色
+Lamp Holder Type
+-
+3D Model Title
+LED0805_Inf
+Supplier
+LCSC
+Datasheet
+https://item.szlcsc.com/datasheet/KPT-2012LVSYCK-J3-PRV/40769889.html
+JLCPCB Part Class
+Extended Part
+Supplier Footprint
+0805
+Manufacturer Part
+KPT-2012LVSYCK-J3-PRV
+Manufacturer
+Kingbright(今台)
+Supplier Part
+C39046165
+LCSC Part Name
+黄色 独立二极管
+Unique ID
+gge5
+
+*
+]
+(
+VCC_3V3 
+J1-1 PH2.54-1X2P-H25-1 Passive 
+SW1-1 LCK-TA003H70-2WL-1 Passive 
+SW2-1 LCK-TA003H70-2WL-1 Passive 
+)
+(
+GND 
+J1-2 PH2.54-1X2P-H25-2 Passive 
+D1-2 KPT-2012LVSYCK-J3-PRV_C39046165-- Passive 
+)
+(
+BOTH 
+SW1-2 LCK-TA003H70-2WL-2 Passive 
+SW2-2 LCK-TA003H70-2WL-2 Passive 
+R1-2 0805W8F8200T5E-2 Input   
+)
+(
+LED_A 
+R1-1 0805W8F8200T5E-1 Input   
+D1-1 KPT-2012LVSYCK-J3-PRV_C39046165-+ Passive 
+)

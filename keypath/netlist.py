@@ -4,7 +4,7 @@ import re
 from collections import defaultdict
 
 
-def parse(text):
+def parse(text, *, diode_labels=False):
     lines = iter(line.strip() for line in text.lstrip("\ufeff").splitlines())
     if next(lines, "") != "PROTEL NETLIST 2.0":
         raise ValueError("需要 Protel2 格式网表")
@@ -46,6 +46,8 @@ def parse(text):
             net_of[pin] = net
             pins[ref].append(pin)
             if len(fields) > 1 and fields[1].endswith(("-+", "--")):
+                polarity[pin] = fields[1][-1]
+            elif diode_labels and len(fields) > 1 and fields[1].endswith(("-A", "-K")):
                 polarity[pin] = fields[1][-1]
     if not components or not net_of:
         raise ValueError("没有完整的元件或网络数据")

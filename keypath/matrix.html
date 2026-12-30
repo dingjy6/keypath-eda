@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KeyPath · 矩阵键盘检查</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#122d32;--teal:#006953;--red:#ac370f;--line:#cedbd6}
+body{margin:0;background:#f3f6f3;color:var(--ink);font:15px/1.55 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:1080px;margin:auto;padding:0 28px 32px}
+header,.line,.actions,.metrics,.legend{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+header,.line{justify-content:space-between}header{height:70px;border-bottom:1px solid var(--line)}
+.logo{font-weight:800;font-size:22px;letter-spacing:-.8px;display:flex;align-items:center;gap:9px}
+small,footer,.legend{font-size:13px;color:#51676a}
+h1{font-size:clamp(25px,4vw,40px);line-height:1.22;margin:26px 0 9px;letter-spacing:-1px}
+h2{font-size:19px;margin:0}p{margin:6px 0}
+button,select,summary{cursor:pointer;font:inherit;color:inherit}
+button,select{border:1px solid var(--line);border-radius:8px;background:white;padding:8px 12px}
+button:hover,select:hover{border-color:var(--teal)}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #267bd8;outline-offset:3px}
+#mode{display:flex;gap:4px;background:#e4ebe7;padding:4px;border-radius:12px;flex-wrap:wrap}
+#mode button{background:none;border:0;font-weight:600}
+#mode [aria-pressed=true]{background:#fff;box-shadow:0 2px 4px #0a2e2220}
+.layout{display:grid;grid-template-columns:42% 1fr;gap:22px;margin:22px 0}
+section,.stats{border:1px solid var(--line);border-radius:18px;background:#fff;padding:22px;min-width:0}
+.pad{background:#102d32;color:#fafdfb;border:1px solid #102d32}
+.pad button:not(.key){border-color:#61797a;background:transparent;font-size:13px;padding:6px 10px}
+.pad small,.legend{color:#c2d4d2}
+#grid{display:grid;margin:18px 0;gap:9px;overflow:auto;padding:5px 5px 10px}
+.key{background:#f3f5f0;color:var(--ink);position:relative;display:grid;align-content:center;justify-items:center;min-height:62px;padding:6px 1px;border:0;border-radius:10px;box-shadow:0 4px #aebdbb}
+.key b{font-size:21px;line-height:1.25}.key span{font:11px/1.4 ui-monospace,monospace;overflow-wrap:anywhere}
+.key[aria-pressed=true]{transform:translateY(3px);background:#83e8b8;box-shadow:0 1px #3baf83}
+.key.bad{background:#ffb083;box-shadow:0 4px #d86a39}
+.key:hover{filter:brightness(.93)}
+.legend{gap:16px}.legend span:before{content:"";display:inline-block;width:10px;height:10px;background:#83e8b8;border-radius:3px;margin-right:6px}
+.legend span+span:before{background:#ffb083}
+.status{padding:5px 11px;font-size:14px;background:#e1f8ed;border-radius:6px;font-weight:bold;color:var(--teal)}
+.bad{background:#fff0e7;color:var(--red)}
+dl{display:grid;grid-template-columns:78px 1fr;gap:8px;margin:16px 0 18px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+dt{color:#526767}dd{margin:0;font-weight:650;overflow-wrap:anywhere}
+#route{display:flex;gap:4px;flex-wrap:wrap;margin:13px 0}
+code,.chip{font:600 14px/1.4 ui-monospace,monospace;overflow-wrap:anywhere}
+.chip{padding:5px 6px;border-radius:6px;background:#e7f3ee;color:var(--teal)}
+.chip.turn{background:#ffdfc9;color:#942f09}
+#hint{font-size:15px;color:#324d50;overflow-wrap:anywhere}
+details{margin-top:13px;overflow-wrap:anywhere}
+summary{font-weight:600;font-size:14px;color:var(--teal)}
+#pins{font:13px/1.8 ui-monospace,monospace;margin-top:7px}
+.metrics{gap:22px;margin:15px 0 0;align-items:flex-start}
+.metric{flex:1;min-width:180px}.metric strong{font-size:24px;font-variant-numeric:tabular-nums}
+.metric span{display:block;font-weight:600}
+table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums;font-size:14px}
+td,th{padding:6px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}
+footer{margin-top:18px}.quiet{color:#486563}
+#choice{max-width:100%;font-size:14px}
+@media(max-width:760px){main{padding:0 14px 24px}.layout{grid-template-columns:1fr;gap:12px;margin:14px 0}section,.stats{padding:16px}header{height:57px}.key{min-height:52px}#grid{margin:10px 0;gap:7px}.metrics{gap:10px}.metric{min-width:130px}.metric strong{font-size:20px}.actions{gap:5px}h1{margin-top:17px}#mode{margin-top:8px}.legend{gap:10px}}
+</style>
+<main>
+<header><div class="logo"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#006953"/><path d="M9 7v18m14-17-12 9h7l5 7" stroke="#9bf3ca" stroke-width="3" fill="none"/><circle cx="23" cy="8" r="3" fill="#ffb083"/></svg>KeyPath</div><small id="size"></small></header>
+<h1 id="headline">矩阵键盘检查</h1>
+<div class="line"><p class="quiet">点击键帽试按，再切换接线方式对比读数。</p><div id="mode"></div></div>
+<div class="layout">
+<section class="pad"><div class="line"><h2>按键区</h2><div class="actions"><button id="demo">复现最小案例</button><button id="clear">全部松开</button></div></div>
+<div id="grid"></div><div class="legend"><span>已按下</span><span>误读或漏读</span><small>再次点击松开</small></div></section>
+<section><div class="line"><h2>扫描结果</h2><span id="status" role="status" class="status"></span></div>
+<dl><dt>实际按下</dt><dd id="pressed"></dd><dt>控制器读到</dt><dd id="observed"></dd></dl>
+<div class="line"><h2 id="pathTitle"></h2><select id="choice" aria-label="选择要追踪的键"></select></div>
+<div id="route"></div><p id="hint"></p>
+<details id="detail"><summary>查看网络和引脚</summary><div id="pins"></div></details>
+</section></div>
+<div class="stats">
+<div class="line"><h2>全组合检查</h2><small>每种按法只计一次偏差</small></div><div class="metrics" id="metrics"></div>
+<details><summary>按同时按下的键数查看当前方案</summary>
+<table><thead><tr><th>按键数</th><th>组合数</th><th>有偏差</th><th>有误读</th><th>有漏读</th></tr></thead><tbody id="counts"></tbody></table>
+<small>同一组合可能既误读又漏读。点击有偏差的行内数字，可复现一个例子。</small></details>
+</div>
+<footer>模型假设为列上拉、逐行拉低、其余行高阻。按常开开关和理想二极管计算，短接只在模型中模拟。结果不包含电压、抖动或实物测试。数据来自输入网表，页面可离线使用。</footer>
+</main>
+<script>
+"use strict";
+const {board, runs} = /*data*/;
+const {keys, rows, columns, edges, net, diodes} = board;
+function scan(mask, bridges) {
+  const links = new Map(), paths = new Map();
+  function add(a,b,ref,back) {
+    if (!links.has(net[a])) links.set(net[a],[]);
+    links.get(net[a]).push({a,b,ref,back});
+  }
+  for (const [ref,a,b] of edges) {
+    const i=keys.indexOf(ref);
+    if(i>=0 && !(mask & (1<<i))) continue;
+    add(a,b,ref,false);
+    if(i>=0 || bridges.includes(ref)) add(b,a,ref,i<0);
+  }
+  function walk(start) {
+    const seen=new Map([[net[start],[]]]);
+    for (const [n,path] of seen) for(const edge of links.get(n)||[]) {
+      const next=net[edge.b];
+      if(!seen.has(next)) seen.set(next,[...path,edge]);
+    }
+    return seen;
+  }
+  let actual=0;
+  columns.forEach((pin,c)=>{
+    const seen=walk(pin);
+    rows.forEach((r,j)=>{
+      const i=j*columns.length+c;
+      if(seen.has(net[r])) {actual |= 1<<i; paths.set(i,seen.get(net[r]));}
+    });
+  });
+  return {actual,paths,walk};
+}
+const $=id=>document.getElementById(id);
+const node=(name,label,cls="")=>{const n=document.createElement(name);n.textContent=label;n.className=cls;return n};
+const selected=m=>keys.filter((k,i)=>m&(1<<i));
+const bits=refs=>refs.reduce((s,k)=>s|(1<<keys.indexOf(k)),0);
+const num=n=>n.toLocaleString("en-US");
+let mode=0,mask=0;
+if(runs.length===1)document.querySelector(".quiet").textContent="点击键帽试按，观察控制器读到了什么。";
+const first=runs.find(r=>r.examples.length)?.examples[0];
+const preset=first?bits(first.pressed):1;
+$("size").textContent=rows.length+" × "+columns.length+"　矩阵键盘检查";
+$("grid").style.gridTemplateColumns="repeat("+columns.length+",minmax(49px,1fr))";
+const buttons=keys.map((key,i)=>{
+  const btn=node("button","","key");
+  btn.append(node("b",i+1),node("span",key));
+  btn.onclick=()=>{mask^=1<<i;render()};
+  $("grid").append(btn);return btn;
+});
+function selectMode(idx) {
+  mode=idx;
+  Array.from($("mode").children).forEach((btn,j)=>btn.setAttribute("aria-pressed",String(idx===j)));
+  $("counts").replaceChildren();
+  const run=runs[idx];
+  run.counts.forEach((b,n)=>{
+    const tr=node("tr","");
+    for(const [i,value] of [n,b.total,b.wrong,b.ghost,b.missing].entries()){
+      const td=node("td",num(value));
+      if(i===2 && value){
+        const btn=node("button",num(value));
+        btn.onclick=()=>{mask=bits(run.examples.find(x=>x.pressed.length===n).pressed);render();$("grid").scrollIntoView({block:"center"})};
+        td.replaceChildren(btn);
+      }
+      tr.append(td);
+    }
+    $("counts").append(tr);
+  });
+  render();
+}
+runs.forEach((r,i)=>{
+  const label=!r.bridges.length?"原网表":r.bridges.length===diodes.length?"短接全部二极管":"模拟短接 "+r.bridges.join("、");
+  const btn=node("button",label);
+  btn.onclick=()=>selectMode(i);
+  $("mode").append(btn);
+  const block=node("div","","metric");
+  block.append(node("span",label),node("strong",num(r.wrong)),node("small"," / "+num(r.total)+" 种按法有偏差"));
+  const b=r.counts[3];
+  if(b)block.append(node("p","同时按 3 键时，"+num(b.total)+" 种里有 "+num(b.wrong)+" 种读错。","quiet"));
+  $("metrics").append(block);
+});
+function render(){
+  const {actual,paths,walk}=scan(mask,runs[mode].bridges);
+  const diff=mask^actual, ghost=actual&~mask, lost=mask&~actual;
+  buttons.forEach((btn,i)=>{
+    const bit=1<<i,desc=ghost&bit?"误读":lost&bit?"漏读":keys[i];
+    btn.setAttribute("aria-pressed",String(!!(mask&bit)));
+    btn.setAttribute("aria-label",keys[i]+(diff&bit?" "+desc:""));
+    btn.classList.toggle("bad",!!(diff&bit));
+    btn.lastChild.textContent=desc;
+  });
+  const list=m=>selected(m).join("、")||"无";
+  $("pressed").textContent=list(mask);$("observed").textContent=list(actual);
+  $("status").className=diff?"status bad":"status";
+  $("status").textContent=diff?[ghost?"多读 "+selected(ghost).length+" 键":"",lost?"漏读 "+selected(lost).length+" 键":""].join(" ").trim():"读数一致";
+  $("headline").textContent=diff?(ghost?"没按 "+selected(ghost)[0]+"，为什么读到了？":"按下了 "+selected(lost)[0]+"，为什么没读到？"):(mask?"这组按键，读对了。":"所有按键已松开");
+  const sel=$("choice");
+  sel.replaceChildren();
+  keys.forEach((key,i)=>{if((diff||actual)&(1<<i))sel.add(new Option(key,String(i)))});
+  sel.hidden=sel.options.length<2;
+  function show(){
+    $("route").replaceChildren();
+    $("detail").hidden=true;
+    if(!sel.options.length){
+      $("pathTitle").textContent="等待按键";$("hint").textContent="选择一个或多个按键，检查是否出现意外通路。";return;
+    }
+    const i=Number(sel.value),key=keys[i],rp=rows[Math.floor(i/columns.length)],cp=columns[i%columns.length];
+    const missing=!!(lost&(1<<i)),path=missing?walk(rp).get(net[cp]):paths.get(i);
+    const start=missing?rp:cp,end=missing?cp:rp;
+    $("pathTitle").textContent=key+(missing?" 漏读":diff?" 误读路径":" 正常通路");
+    if(!path){
+      $("hint").textContent=cp+" 到 "+rp+" 未接通。核对 "+key+" 两端、行列顺序和断开的支路。";return;
+    }
+    const route=$("route"),trace=[start,net[start]];
+    route.append(node("span",net[start],"chip"));
+    for(const e of path){
+      route.append(node("span","→"),node("span",e.ref+(e.back?" 反向":""),e.back?"chip turn":"chip"));
+      trace.push(e.a,e.b,net[e.b]);
+    }
+    route.append(node("span","→"),node("span",net[end],"chip"));
+    $("pins").textContent=[...trace,end].join(" → ");
+    $("detail").hidden=false;
+    const reverse=path.find(e=>e.back);
+    $("hint").textContent=missing?"这里只显示反向探测路径。请核对二极管方向和引脚，正向仍然不通。":
+      reverse?"扫描 "+net[rp]+" 时，电流从 "+reverse.a+" 反向经过 "+reverse.b+"，绕过了 "+key+"。检查 "+reverse.ref+" 是否短接，恢复后再试。":
+      diff?"扫描 "+net[rp]+" 时，"+net[cp]+" 被意外拉低。请核对上面的支路和行列顺序。":
+      "扫描 "+net[rp]+" 时，"+net[cp]+" 能通过已按下的开关导通。这组按键没有误读或漏读。";
+  }
+  sel.onchange=show;show();
+}
+$("demo").onclick=()=>{mask=preset;selectMode(0)};
+if(!first)$("demo").textContent="试按首键";
+$("clear").onclick=()=>{mask=0;render()};
+mask=preset;selectMode(0);
+</script></html>

@@ -54,3 +54,20 @@ python3 -m keypath.matrix "examples/matrix/方糖16/方糖16.eprj3" -r examples/
 支持最多 16 个常开双脚开关、32 颗双脚二极管和独立行列端子，须提供完整矩形键位表。每个组合从各列沿闭合开关和二极管允许的方向搜索可达行。未建模的元件、行列端子直接短接、极性不明等情况需要人工确认。计算规模随按键数指数增长。
 
 全部按法等权枚举，统计数不能当成实际打字误触概率。结果为理想通断模型，未打板测量，不含电压降、漏电、消抖、扫描时序和固件防串键策略。
+
+## 从一次读数反查
+
+`keypath.matrix.diagnose(board, mask, observed)` 按行优先编码，最低位对应第一个键。方糖16中，按键 1、2、5 对应 19，若多读了 6，读数为 51。可以在已解析的网表上直接调用，无需枚举整张键盘。
+
+~~~python
+import json
+from pathlib import Path
+from keypath.matrix import layout, diagnose
+
+base = Path("examples/matrix")
+board = layout((base / "Sugar16.net").read_text(encoding="utf-8"),
+               json.loads((base / "layout.json").read_text(encoding="utf-8")))
+assert diagnose(board, 19, 51) == {"matches_original": False, "candidates": ["D1"]}
+~~~
+
+先对比原网表。若一致，单次读数无法证实某个短接。若不一致，逐颗加入反向边，再比较全部读数。相同结果可能对应多个候选，也可能无法用单颗短接解释。网页手动输入与上方模拟读数分开计算，不会改变全组合统计。JSON 里每个示例的 `diagnosis` 有同样的两个字段。

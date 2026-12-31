@@ -42,6 +42,14 @@ code,.chip{font:600 14px/1.4 ui-monospace,monospace;overflow-wrap:anywhere}
 .chip{padding:5px 6px;border-radius:6px;background:#e7f3ee;color:var(--teal)}
 .chip.turn{background:#ffdfc9;color:#942f09}
 #hint{font-size:15px;color:#324d50;overflow-wrap:anywhere}
+.probe{margin-top:16px;background:#f2f7f4;border-radius:10px;padding:14px;overflow-wrap:anywhere}
+.probe h3{font-size:15px;margin:0;color:var(--teal)}
+.probe p{font-size:14px;margin:5px 0 0}
+.probe small{display:block;margin-top:5px}
+#readings{display:grid;gap:5px;margin:10px 0;overflow:auto;padding:4px}
+#readings button{padding:7px 2px;overflow-wrap:anywhere;font-size:13px;min-height:38px}
+#readings [aria-pressed=true]{color:white;background:var(--teal)}
+#copy{font-size:13px;padding:5px 10px}
 details{margin-top:13px;overflow-wrap:anywhere}
 summary{font-weight:600;font-size:14px;color:var(--teal)}
 #pins{font:13px/1.8 ui-monospace,monospace;margin-top:7px}
@@ -62,10 +70,20 @@ footer{margin-top:18px}.quiet{color:#486563}
 <section class="pad"><div class="line"><h2>按键区</h2><div class="actions"><button id="demo">复现最小案例</button><button id="clear">全部松开</button></div></div>
 <div id="grid"></div><div class="legend"><span>已按下</span><span>误读或漏读</span><small>再次点击松开</small></div></section>
 <section><div class="line"><h2>扫描结果</h2><span id="status" role="status" class="status"></span></div>
-<dl><dt>实际按下</dt><dd id="pressed"></dd><dt>控制器读到</dt><dd id="observed"></dd></dl>
+<dl><dt>实际按下</dt><dd id="pressed"></dd><dt>模拟读数</dt><dd id="observed"></dd></dl>
 <div class="line"><h2 id="pathTitle"></h2><select id="choice" aria-label="选择要追踪的键"></select></div>
 <div id="route"></div><p id="hint"></p>
 <details id="detail"><summary>查看网络和引脚</summary><div id="pins"></div></details>
+<div class="probe">
+<h3>单颗短接排查</h3>
+<p id="diagnosis" role="status"></p>
+<small>每次只短接一颗二极管，对比整组读数。候选仅供排查。</small>
+<details id="manual"><summary>输入控制器读数，单独比对</summary>
+<small>按键区选择实际按下的键。下方点亮控制器读到的全部键，切换按键区时这里会保留。</small>
+<div id="readings" role="group" aria-label="控制器读数"></div>
+<button id="copy">复制当前模拟读数</button>
+<p id="custom" role="status"></p>
+</details></div>
 </section></div>
 <div class="stats">
 <div class="line"><h2>全组合检查</h2><small>每种按法只计一次偏差</small></div><div class="metrics" id="metrics"></div>
@@ -109,13 +127,19 @@ function scan(mask, bridges) {
   });
   return {actual,paths,walk};
 }
+// Compare complete outputs, independent of the displayed path or injected fault.
+function diagnose(pressed,observed){
+  const matches_original=scan(pressed,[]).actual===observed;
+  const candidates=matches_original?[]:diodes.filter(ref=>scan(pressed,[ref]).actual===observed);
+  return {matches_original,candidates};
+}
 const $=id=>document.getElementById(id);
 const node=(name,label,cls="")=>{const n=document.createElement(name);n.textContent=label;n.className=cls;return n};
 const selected=m=>keys.filter((k,i)=>m&(1<<i));
 const bits=refs=>refs.reduce((s,k)=>s|(1<<keys.indexOf(k)),0);
 const num=n=>n.toLocaleString("en-US");
 let mode=0,mask=0;
-if(runs.length===1)document.querySelector(".quiet").textContent="点击键帽试按，观察控制器读到了什么。";
+if(runs.length===1)document.querySelector(".quiet").textContent="点击键帽试按，观察模拟读数了什么。";
 const first=runs.find(r=>r.examples.length)?.examples[0];
 const preset=first?bits(first.pressed):1;
 $("size").textContent=rows.length+" × "+columns.length+"　矩阵键盘检查";
@@ -157,8 +181,32 @@ runs.forEach((r,i)=>{
   if(b)block.append(node("p","同时按 3 键时，"+num(b.total)+" 种里有 "+num(b.wrong)+" 种读错。","quiet"));
   $("metrics").append(block);
 });
+function diagnosisText(pressed,observed){
+  const result=diagnose(pressed,observed);
+  if(result.matches_original) return observed===pressed?
+    "读数与原网表一致。这组按法无法区分故障，试试同一矩形的三个角。":
+    "原网表就能复现偏差，请先核对行列顺序和接线。";
+  if(!result.candidates.length) return "没有一颗二极管单独短接能复现全部读数。请核对按键、接线和其他故障。";
+  if(result.candidates.length===1)return "仅短接 "+result.candidates[0]+" 就能复现这组读数。";
+  return result.candidates.join("、")+" 都能单独复现这组读数。换一组按法再区分。";
+}
+let measured=0;
+$("readings").style.gridTemplateColumns="repeat("+Math.min(4,columns.length)+",minmax(42px,1fr))";
+const inputKeys=keys.map((key,i)=>{
+  const btn=node("button",key);
+  btn.onclick=()=>{measured^=1<<i;compareReading()};
+  $("readings").append(btn);return btn;
+});
+function compareReading(){
+  inputKeys.forEach((btn,i)=>btn.setAttribute("aria-pressed",String(!!(measured&(1<<i)))));
+  $("custom").textContent="手动读数　"+(selected(measured).join("、")||"无")+"。"+diagnosisText(mask,measured);
+}
+function copyReading(){measured=scan(mask,runs[mode].bridges).actual;compareReading()}
+$("copy").onclick=copyReading;
 function render(){
   const {actual,paths,walk}=scan(mask,runs[mode].bridges);
+  $("diagnosis").textContent=diagnosisText(mask,actual);
+  if($("manual").open)compareReading();
   const diff=mask^actual, ghost=actual&~mask, lost=mask&~actual;
   buttons.forEach((btn,i)=>{
     const bit=1<<i,desc=ghost&bit?"误读":lost&bit?"漏读":keys[i];
@@ -200,7 +248,7 @@ function render(){
     $("detail").hidden=false;
     const reverse=path.find(e=>e.back);
     $("hint").textContent=missing?"这里只显示反向探测路径。请核对二极管方向和引脚，正向仍然不通。":
-      reverse?"扫描 "+net[rp]+" 时，电流从 "+reverse.a+" 反向经过 "+reverse.b+"，绕过了 "+key+"。检查 "+reverse.ref+" 是否短接，恢复后再试。":
+      reverse?"扫描 "+net[rp]+" 时，电流从 "+reverse.a+" 反向经过 "+reverse.b+"，绕过了 "+key+"。沿这条路径检查 "+reverse.ref+"，再核对其他误读。":
       diff?"扫描 "+net[rp]+" 时，"+net[cp]+" 被意外拉低。请核对上面的支路和行列顺序。":
       "扫描 "+net[rp]+" 时，"+net[cp]+" 能通过已按下的开关导通。这组按键没有误读或漏读。";
   }
@@ -209,5 +257,11 @@ function render(){
 $("demo").onclick=()=>{mask=preset;selectMode(0)};
 if(!first)$("demo").textContent="试按首键";
 $("clear").onclick=()=>{mask=0;render()};
+let started=false;
+$("manual").ontoggle=()=>{
+  if(!$("manual").open)return;
+  if(!started)copyReading();else compareReading();
+  started=true;
+};
 mask=preset;selectMode(0);
 </script></html>

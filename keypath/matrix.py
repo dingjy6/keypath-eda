@@ -118,6 +118,22 @@ def scanner(board, adj):
     return scan
 
 
+def diagnose(board, mask, observed):
+    """Compare a complete reading with the original board and single shorts.
+
+    Never infer the faulty part from the first path alone. More than one
+    diode can produce the same reading, or it can match the baseline.
+    """
+    if not all(type(m) is int and 0 <= m < 1 << len(board["keys"]) for m in (mask, observed)):
+        raise ValueError("按键掩码超出键盘范围")
+    baseline = scanner(board, graph(board, ()))(mask)
+    if baseline == observed:
+        return dict(matches_original=True, candidates=[])
+    candidates = [d for d in board["diodes"]
+                  if scanner(board, graph(board, (d,)))(mask) == observed]
+    return dict(matches_original=False, candidates=candidates)
+
+
 def witness(board, adj, mask, actual):
     net, keys = board["net"], board["keys"]
 
@@ -135,7 +151,8 @@ def witness(board, adj, mask, actual):
         backwards = [] if ghost else trace(adj, net[dst], net[src], mask)
         faults.append(dict(key=key, kind="ghost" if ghost else "missing",
                            column=src, row=dst, path=path, reverse_probe=backwards))
-    return dict(pressed=labels(mask), observed=labels(actual), faults=faults)
+    return dict(pressed=labels(mask), observed=labels(actual), faults=faults,
+                diagnosis=diagnose(board, mask, actual))
 
 
 def summarize(board, bridges=()):
@@ -205,6 +222,14 @@ def main(argv=None):
             if run["examples"]:
                 ex = run["examples"][0]
                 print("最少按键示例", ex["pressed"], "→", ex["observed"])
+                diagnosis = ex["diagnosis"]
+                if diagnosis["matches_original"]:
+                    print("  原网表已能复现，请先检查接线与键位规则")
+                elif diagnosis["candidates"]:
+                    print("  可单独复现整组读数的短接候选（仅供排查）",
+                          "、".join(diagnosis["candidates"]))
+                else:
+                    print("  单颗二极管短接无法复现整组读数")
                 for fault in ex["faults"]:
                     print(f"  {fault['key']} {fault['column']} → {fault['row']}",
                           "误读" if fault["path"] else "漏读", " → ".join(fault["path"]))

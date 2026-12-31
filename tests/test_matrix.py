@@ -6,7 +6,7 @@ import sys
 import tempfile
 import unittest
 
-from keypath.matrix import analyze, graph, layout, report, scanner, witness
+from keypath.matrix import analyze, diagnose, graph, layout, report, scanner, witness
 
 EX = Path(__file__).resolve().parents[1] / "examples" / "matrix"
 NET = (EX / "Sugar16.net").read_text(encoding="utf-8")
@@ -36,10 +36,33 @@ class Matrix(unittest.TestCase):
         first = broken["examples"][0]
         self.assertEqual(first["pressed"], ["SW1", "SW2", "SW5"])
         self.assertEqual(first["observed"], ["SW1", "SW2", "SW5", "SW6"])
+        self.assertEqual(first["diagnosis"], dict(matches_original=False, candidates=["D1"]))
         fault, = first["faults"]
         self.assertEqual(fault["key"], "SW6")
         self.assertEqual(fault["path"][::3], ["COL2", "K2", "ROW1", "K1", "COL1", "K5", "ROW2"])
         self.assertEqual(fault["path"][7:9], ["D1-1", "D1-2"])
+
+    def test_full_reading_not_just_first_ghost(self):
+        mask = (1 << 5) | (1 << 6) | (1 << 9)
+        self.assertEqual(diagnose(self.board, mask, mask | (1 << 10))["candidates"], ["D6"])
+        self.assertEqual(diagnose(self.board, 19, 19), dict(matches_original=True, candidates=[]))
+        # Extra keys SW6 and SW16 in two disjoint rectangles need two faults.
+        both = 19 | (19 << 10)
+        observed = scanner(self.board, graph(self.board, ["D1", "D11"]))(both)
+        self.assertEqual(observed, 51 | (51 << 10))
+        self.assertEqual(diagnose(self.board, both, observed), dict(matches_original=False, candidates=[]))
+        self.assertEqual(diagnose(self.board, 19, 18)["candidates"], [])
+        for invalid in [-1, 65536, "19", None]:
+            with self.assertRaises(ValueError):
+                diagnose(self.board, 19, invalid)
+
+    def test_ambiguous_parallel_reverse_paths_keep_both_candidates(self):
+        board = deepcopy(self.board)
+        _, a, b = next(edge for edge in board["edges"] if edge[0] == "D1")
+        board["diodes"].append("DX")
+        board["net"].update({"DX-1": board["net"][a], "DX-2": board["net"][b]})
+        board["edges"].append(["DX", "DX-1", "DX-2"])
+        self.assertEqual(diagnose(board, 19, 51)["candidates"], ["D1", "DX"])
 
     def test_reversed_part_comes_from_netlist(self):
         source = NET.replace("D1-2 1N4148W_C2099-A", "D1-2 1N4148W_C2099-K").replace(
@@ -48,6 +71,7 @@ class Matrix(unittest.TestCase):
         adj = graph(board, [])
         scan = scanner(board, adj)
         self.assertEqual(scan(1), 0)
+        self.assertTrue(diagnose(board, 1, 0)["matches_original"])
         fault, = witness(board, adj, 1, 0)["faults"]
         self.assertEqual(fault["kind"], "missing")
         self.assertEqual(fault["reverse_probe"][:3], ["ROW1", "D1-1", "D1-2"])
